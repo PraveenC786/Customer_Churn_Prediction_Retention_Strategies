@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <style>
+    .bg-gold {
+      background-color: gold !important;
+      color: black;
+    }
+    .text-light {
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .modal-body {
+    max-height: 65vh;
+    overflow-y: auto;
+    }
+
+  </style>
+</head>
+<body>
+<div class="container mt-5">
+  <h2 class="text-light text-center mb-4 bg-gold"><i class="bi-person-gear"></i> Admin Dashboard</h2>
+  <div class="d-flex justify-content-between">
+    <h4 class="text-primary">Welcome, Admin!  </h4>
+    {% if session['admin_id'] %}
+    
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-danger me-2">Logout</a>
+    {% endif %}
+  </div>
+
+  <h4>Manage Users</h4>
+  <a href="{{ url_for('signup') }}"> <button class="btn btn-warning btn-sm me-2" onclick=""><i class="bi bi-plus-circle"></i> Add New User</button></a>
+
+  <table class="table table-bordered mt-4">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+        <tr>
+          <td>{{ user[0] }}</td>  
+          <td>{{ user[1] }}</td>
+          <td>{{ user[2] }}</td>
+          
+          <td class="d-flex">  
+            <button class="btn btn-warning btn-sm me-2" onclick="() => showEditModal(tableName, rowData)">Edit</button>
+            <form method="POST" action="/admin/delete_user/{{ user[0] }}">
+              <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Remove User</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="mb-4 text-center bg-primary text-white"><i class="bi-table"></i> Database Tables</h2>
+
+  <div class="mb-3">
+    <label for="tableName" class="form-label fw-bold text-primary">Table Name:</label>
+    <select id="tableName" class="form-select border-primary shadow-sm rounded" onchange="fetchTableData(this.value)">
+      <option value="" disabled selected>Select table name...</option>
+      <option value="users">Users</option>
+      <option value="admins">Admins</option>
+      <option value="inquiries">Inquiries</option>
+      <option value="churn_submissions">Churn Submissions</option>
+    </select>
+    <small class="form-text text-muted fst-italic">Select a table to load its data</small>
+  </div>
+
+  <div id="filterControls" class="mb-3 d-none">
+    <label for="columnSelect" class="text-danger form-label">Filter by Column:</label>
+    <select id="columnSelect" class="form-select"></select>
+  </div>
+
+  <div id="dataSection" class="table-responsive d-none">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr id="headerRow"></tr>
+      </thead>
+      <tbody id="dataRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title" id="editModalLabel">Edit Record</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="editForm">
+        <div class="modal-body" id="editModalBody"></div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentColumns = [];
+let currentRecordId = null;
+
+function fetchTableData(tableName) {
+  fetch(`/getTableData/${tableName}`)
+    .then(res => res.json())
+    .then(data => {
+      const headerRow = document.getElementById('headerRow');
+      const rows = document.getElementById('dataRows');
+      const columnSelect = document.getElementById('columnSelect');
+
+      headerRow.innerHTML = '';
+      rows.innerHTML = '';
+      columnSelect.innerHTML = '';
+      currentColumns = data.columns;
+
+      currentColumns.forEach(col => {
+        const th = document.createElement('th');
+        th.className = 'bg-primary text-white';
+        th.textContent = col;
+        headerRow.appendChild(th);
+
+        const opt = document.createElement('option');
+        opt.value = col;
+        opt.textContent = col;
+        columnSelect.appendChild(opt);
+      });
+
+      const actionTh = document.createElement('th');
+      actionTh.className = 'bg-success text-white';
+      actionTh.textContent = 'Actions';
+      headerRow.appendChild(actionTh);
+
+      data.rows.forEach(rowData => {
+        const tr = document.createElement('tr');
+
+        rowData.forEach(cell => {
+          const td = document.createElement('td');
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+
+        const actionTd = document.createElement('td');
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-warning btn-sm me-2';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => showEditModal(tableName, rowData);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn btn-danger btn-sm';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.onclick = () => {
+          if (confirm("Are you sure you want to delete this record?")) {
+            fetch(`/admin/delete_record/${tableName}/${rowData[0]}`, { method: 'POST' })
+              .then(res => res.json())
+              .then(resp => {
+                if (resp.success) {
+                  fetchTableData(tableName);
+                  alert("Record deleted successfully!", "success");
+                }
+                else alert("Delete failed: " + resp.error);
+              });
+          }
+        };
+
+        actionTd.appendChild(editBtn);
+        actionTd.appendChild(deleteBtn);
+        tr.appendChild(actionTd);
+        rows.appendChild(tr);
+      });
+
+      document.getElementById('dataSection').classList.remove('d-none');
+      document.getElementById('filterControls').classList.remove('d-none');
+    });
+}
+
+function showEditModal(tableName, rowData) {
+  const modalBody = document.getElementById('editModalBody');
+  modalBody.innerHTML = '';
+  currentRecordId = rowData[0];
+
+  currentColumns.forEach((col, i) => {
+    const value = rowData[i];
+    if (col.toLowerCase().includes('date') || col.toLowerCase().includes('time')) return;
+
+    const formGroup = document.createElement('div');
+    formGroup.className = 'mb-3';
+
+    const label = document.createElement('label');
+    label.className = 'form-label';
+    label.htmlFor = `edit-${col}`;
+    label.textContent = col;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'form-control';
+    input.id = `edit-${col}`;
+    input.name = col;
+    input.value = value;
+
+    formGroup.appendChild(label);
+    formGroup.appendChild(input);
+    modalBody.appendChild(formGroup);
+  });
+
+  const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+  editModal.show();
+
+  const form = document.getElementById('editForm');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const jsonData = {};
+    formData.forEach((value, key) => {
+      jsonData[key] = value;
+    });
+    jsonData['id'] = currentRecordId;
+
+    // update record 
+    if (confirm("Are you sure you want to edit this record?")){
+
+        fetch(`/admin/update_record/${tableName}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(jsonData)
+        })
+          .then(res => res.json())
+          .then(resp => {
+            if (resp.success) {
+              bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+              fetchTableData(tableName);
+              alert("Record Updated successfully!", "success");
+            } else {
+              alert("Update failed: " + resp.error);
+            }
+          });
+      };
+    }
+
+}
+</script>
+</body>
+</html>

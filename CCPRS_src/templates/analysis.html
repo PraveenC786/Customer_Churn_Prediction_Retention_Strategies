@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prediction Analysis - Churn Insights</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    body {
+      background-color: #f4f6f9;
+    }
+    .card {
+      border: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .section-title {
+      font-weight: 700;
+      color: #0d6efd;
+    }
+    .lime-explanation img, .graph-image img {
+      max-width: 100%;
+      border-radius: 0.5rem;
+    }
+    .observation-list .card {
+      border-left: 5px solid #0d6efd;
+    }
+
+    
+    .graph-img {
+      width: 100%;
+      height: auto;
+      max-width: 400px;
+    }
+    .observation-box {
+      padding: 10px;
+      background-color: #f8f9fa;
+      border-left: 4px solid #0d6efd;
+    }
+
+    footer {
+      background-color: #343a40;
+      color: white;
+      padding: 20px;
+      width: 100%;
+      text-align: center;
+    }
+
+    footer p {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-5">
+    <h1 class="text-center mb-4 text-primary fw-bold">Prediction Analysis</h1>
+
+    <!-- Dataset Description -->
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="card p-4">
+          <h4 class="section-title mb-3"><i class="bi bi-database-fill me-2"></i>Dataset Overview</h4>
+          <p>This project uses a telecom customer churn dataset containing features such as demographics, service usage, account information, and contract details. The primary goal is to predict the likelihood of a customer leaving (churn) and identify key contributing factors.</p>
+          <ul>
+            <li><strong>Total Records:</strong> 7,043</li>
+            <li><strong>Features:</strong>
+                <ul>
+                    <li>👤 Demographics: Gender, Senior Citizen, Partner, Dependents </li>
+                    <li>💳 Account Details: Tenure, Contract Type, Payment Method, Monthly Charges, Total Charges</li>
+                    <li>📡 Service Usage: Internet Service, Streaming Services, Online Security, Tech Support</li>
+                </ul>
+            </li>
+            <li><strong>🎯Target:</strong> Churn (Yes/No)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    
+
+  
+  <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="card p-4">
+          <h4 class="section-title mb-3"><i class="bi bi-bar-chart-line-fill me-2"></i>Visual Data Insights</h4>
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-6 text-center">
+      <img src="{{ url_for('static', filename='gender_vs_churn.png') }}" alt="Churn Graph" class="graph-img">
+    </div>
+    <div class="col-md-6">
+      <div class="observation-box">
+        <h5><i class="bi bi-journal-text me-2"></i> Key Observations:</h5>
+        <ul>
+            <li><strong>Churn is nearly equal among both genders — Female and Male</strong> — indicating that <strong>gender alone is not a significant predictor</strong> of customer churn.</li>
+            <li><strong>A slightly higher number of female customers have churned</strong> compared to males, but the difference is <strong>marginal</strong>.</li>
+            <li>Since the churn rates are <strong>balanced across genders</strong>, retention strategies should focus more on <strong>service-based factors</strong> (e.g. contract type, internet service) rather than demographic ones like gender.</li>
+            <li>This result supports the conclusion that <strong>gender neutrality exists in churn behavior</strong> for this dataset.</li>
+        </ul>
+
+      </div>
+    </div>
+        </div>
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-6 text-center">
+      <img src="{{ url_for('static', filename='tenure_vs_TotalCharges.png') }}" alt="Churn Graph" class="graph-img">
+    </div>
+    <div class="col-md-6">
+      <div class="observation-box">
+        <h5><i class="bi bi-journal-text me-2"></i> Key Observations:</h5>
+        <ul>
+            <li><strong>TotalCharges increase steadily with tenure</strong>, reflecting consistent monthly billing across all internet service types.</li>
+            <li><strong>Fiber optic users incur the highest TotalCharges</strong>, indicating higher monthly fees compared to DSL and No service users.</li>
+            <li><strong>Despite higher costs, fiber optic has the highest user density</strong>, suggesting popularity but also a potential churn risk due to pricing.</li>
+            <li><strong>Clear linear trends per service type</strong> confirm stable billing practices and help in predicting customer value over time.</li>
+        </ul>
+
+      </div>
+    </div>
+        </div>
+  <!-- Plot 3  -->
+        <div class="row mb-4 align-items-center">
+    <div class="col-md-6 text-center">
+      <img src="{{ url_for('static', filename='Contract_vs_tenture.png') }}" alt="Churn Graph" class="graph-img">
+    </div>
+    <div class="col-md-6">
+      <div class="observation-box">
+        <h5><i class="bi bi-journal-text me-2"></i> Key Observations:</h5>
+        <ul>
+        <li><strong>Month-to-month churners leave early</strong> – they have the <strong>shortest tenure</strong>.</li>
+        <li><strong>Longer contracts retain customers longer</strong>, even if they eventually churn.</li>
+        <li><strong>Two-year contracts</strong> have the <strong>highest tenure overall</strong> for both churned and non-churned users.</li>
+    </ul>
+
+      </div>
+    </div>
+  </div>
+  <!-- Plot 4  -->
+        <div class="row mb-4 align-items-center">
+    <div class="col-md-6 text-center">
+      <img src="{{ url_for('static', filename='Monthly_charges_vs_churn.png') }}" alt="Churn Graph" class="graph-img">
+    </div>
+    <div class="col-md-6">
+      <div class="observation-box">
+        <h5><i class="bi bi-journal-text me-2"></i> Key Observations:</h5>
+        <ul>
+  <li><strong>Churned customers pay more</strong> – they have consistently higher monthly charges.</li>
+  <li><strong>Non-churned customers show steady growth</strong> in charges with tenure.</li>
+  <li><strong>High charges early in tenure link to churn</strong>, suggesting cost sensitivity.</li>
+</ul>
+
+
+      </div>
+    </div>
+  </div>
+  <!-- Plot 5  -->
+        <div class="row mb-4 align-items-center">
+    <div class="col-md-6 text-center">
+      <img src="{{ url_for('static', filename='InternetService_vs_MonthlyCharges.png') }}" alt="Churn Graph" class="graph-img">
+    </div>
+    <div class="col-md-6">
+      <div class="observation-box">
+        <h5><i class="bi bi-journal-text me-2"></i> Key Observations:</h5>
+        <ul>
+  <li><strong>Fiber optic users have the highest monthly charges</strong> – both churned and non-churned customers pay more.</li>
+  <li><strong>DSL users pay moderate charges</strong>, with churned users paying slightly less than non-churned ones.</li>
+  <li><strong>Customers without internet service have the lowest charges</strong> – minimal difference between churn groups.</li>
+</ul>
+
+
+
+      </div>
+    </div>
+  </div>
+  
+
+        </div>
+
+    
+        </div>
+      </div>
+    </div>
+
+    <!-- Observations -->
+    <div class="row mb-4 observation-list">
+  <div class="col-md-12">
+    <h4 class="section-title mb-3">
+      <i class="bi bi-journal-text me-2"></i>Final Tuned-XGBoost Model Analysis 
+    </h4>
+    <div class="row g-3">
+      <!-- Plot 6 -->
+      <div class="row mb-4 align-items-center">
+        <!-- Image on top -->
+        <div class="col-12 text-center mb-3">
+          <img src="{{ url_for('static', filename='final_model_output.png') }}" alt="Churn Graph" class="w-100">
+        </div>
+        <!-- Text below -->
+        <div class="col-12 px-4">
+          <div class="observation-box">
+            <h5 class="text-primary"><i class="bi bi-journal-text me-2"></i> Key Observations:</h5>
+            <h2>1. ROC Curve (Left Plot)</h2>
+    <ul>
+        <li><strong>AUC = 0.817</strong>, which indicates <strong>good discriminatory ability</strong>.</li>
+        <li>The model is quite effective at distinguishing between churn and non-churn customers.</li>
+        <li>AUC values range from 0.5 (no discrimination) to 1.0 (perfect discrimination), so <strong>0.817 is solid</strong>.</li>
+    </ul>
+
+    <h2>2. Confusion Matrix (Middle Plot)</h2>
+    <ul>
+        <li><strong>True Negatives:</strong> 810 (No Churn predicted correctly)</li>
+        <li><strong>False Positives:</strong> 223 (No Churn wrongly predicted as Churn)</li>
+        <li><strong>False Negatives:</strong> 123 (Churn wrongly predicted as No Churn)</li>
+        <li><strong>True Positives:</strong> 251 (Churn predicted correctly)</li>
+        <li>The model detects churn with <strong>reasonable accuracy</strong>, though with some false positives and false negatives.</li>
+        <li>Slight bias toward predicting <strong>No Churn</strong>, common in imbalanced datasets.</li>
+    </ul>
+
+    <h2>3. Learning Curve (Right Plot)</h2>
+    <ul>
+        <li><strong>Training F1 score is consistently high</strong> (~0.97 to 0.99), indicating strong performance on training data.</li>
+        <li>Validation F1 score improves as training data increases: starts at ~0.64 and increases to ~0.91.</li>
+        <li>This shows the model <strong>benefits from more data</strong>.</li>
+        <li>The gap between training and validation F1 scores <strong>narrows</strong>, suggesting:</li>
+        <ul>
+            <li><strong>Low variance</strong> (not overfitting)</li>
+            <li>Possibly some bias, but <strong>overall performance is improving</strong></li>
+        </ul>
+    </ul>
+
+    <h2>Summary</h2>
+    <ul>
+        <li>The XGBoost model performs well in predicting customer churn:</li>
+        <li><strong>Good classification ability (AUC 0.817)</strong></li>
+        <li><strong>Handles imbalanced classes reasonably</strong></li>
+        <li><strong>Shows strong generalization ability</strong> as training data increases</li>
+    </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mt-5">
+      <a href="/home" class="btn btn-primary px-4">Back to Home</a>
+    </div> <br><br>
+
+<footer>
+
+     <div class="text-center">
+       &copy; 2025 CCPRS | Customer Churn Prediction & Retention Strategies | - All rights reserved.
+      </div>
+    </footer>
+
+  <!-- Bootstrap JS & Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+   
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customer Churn Predictor</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <!-- Custom CSS (only for dropdown fix) -->
+  <style>
+    .form-floating > .form-select {
+      padding-top: 1.625rem;
+      padding-bottom: 0.625rem;
+      background-color: black;
+    }
+
+    body {
+      background-color: #88c0f8; /* Gold */
+    }
+  </style>
+</head>
+<body class="text-dark">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-9">
+        <div class="card p-4 shadow-lg border-0 rounded-4 bg-light">
+          <h2 class="text-center mb-4 text-primary bg-warning-subtle py-3 rounded-3">
+            <i class="bi bi-bar-chart-fill me-2 text-warning"></i>
+            Customer Churn Prediction
+          </h2>
+
+          <form action="/predict" method="post" class="row g-4" id="predict-form">
+            {% set select_fields = {
+              "Gender": ["Female", "Male"],
+              "Partner": ["No", "Yes"],
+              "Dependents": ["No", "Yes"],
+              "Phone Service": ["No", "Yes"],
+              "Multiple Lines": ["No", "Yes", "Yes, with phone"],
+              "Internet Service": ["No", "DSL", "Fiber optic"],
+              "Online Security": ["No", "Yes", "No internet service"],
+              "Online Backup": ["No", "Yes", "No internet service"],
+              "Device Protection": ["No", "Yes", "No internet service"],
+              "Tech Support": ["No", "Yes", "No internet service"],
+              "Streaming TV": ["No", "Yes", "No internet service"],
+              "Streaming Movies": ["No", "Yes", "No internet service"],
+              "Contract": ["Month-to-month", "One year", "Two year"],
+              "Paperless Billing": ["No", "Yes"],
+              "Payment Method": [
+                "Electronic check", "Mailed check",
+                "Bank transfer (automatic)", "Credit card (automatic)"
+              ],
+              "Senior Citizen": ["No", "Yes"]
+            } %}
+
+            {% for f in features %}
+              <div class="col-md-6">
+                {% if f in select_fields %}
+                  <div class="form-floating">
+                    <select name="{{ f }}" class="form-select bg-dark border-warning text-light fw-semibold shadow-sm" required>
+                      <option value="" disabled selected>Select {{ f }}</option>
+                      {% for opt in select_fields[f] %}
+                        <option value="{{ opt }}">{{ opt }}</option>
+                      {% endfor %}
+                    </select>
+                    <label for="{{ f }}" class="text-dark">{{ f }}</label>
+                  </div>
+                {% else %}
+                  <div class="form-floating">
+                    <input type="number" step="any" name="{{ f }}" class="form-control bg-dark border-warning text-light fw-semibold shadow-sm" placeholder="{{ f }}" required>
+                    <label for="{{ f }}" class="text-warning text-shadow">{{ f }}</label>
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+
+            <div class="col-12 text-center mt-3">
+              <button type="submit" class="btn btn-warning btn-lg rounded-pill px-5 shadow">
+                <i class="bi bi-graph-up-arrow me-2"></i>Predict
+              </button>
+            </div>
+          </form>
+
+          <div class="text-center mt-3 ">
+            <a href="/" class="btn btn-outline-dark rounded-pill px-4 mt-2 shadow-sm">
+              <i class="bi bi-arrow-left me-2"></i>Back to Home
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript to store inputs in sessionStorage -->
+  <script>
+    document.getElementById('predict-form').addEventListener('submit', function () {
+      const inputs = {};
+      const formElements = this.elements;
+      for (let el of formElements) {
+        if (el.name && el.value) {
+          inputs[el.name] = el.value;
+        }
+      }
+      sessionStorage.setItem('userInputs', JSON.stringify(inputs));
+    });
+  </script>
+</body>
+</html>

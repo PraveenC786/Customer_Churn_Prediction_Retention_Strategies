@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction Result</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    .only-print-pdf {
+      display: none;
+    }
+
+    @media print {
+      .only-print-pdf {
+        display: block !important;
+      }
+    }
+    #form-summary-table {
+      margin-left: 20%;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #form-summary-table tr {
+      border: 1px solid black;
+    }
+  </style>
+
+</head>
+<body class="p-5 bg-light">
+
+  <section id="pdf-content">
+    <!-- This section will only appear in print -->
+    <div id="hidden-print-data" class="only-print-pdf">
+      <h3 class="bg-warning">Form Input Summary</h3>
+      <table id="form-summary-table" border="1" cellpadding="5">
+      </table>
+      <br><br>
+    </div>
+
+    <div class="container">
+      <h2 class="bg-warning p-2 text-center rounded">Prediction Result</h2>
+      <section class="d-flex">
+      <div>
+        <h5><strong>Prediction:</strong> {{ 'Churn' if prediction == 1 else 'No Churn' }}</h5>
+        <h5><strong>Probability of Churn:</strong> {{ probability }}%</h5>
+      </div>
+      
+    </section>
+      <hr>
+
+      <h4 class="text-center text-light bg-primary">Explanation with LIME:</h4>
+      {{ explanation_html | safe }}
+      <br><br>
+      <!-- Enhanced explanation section -->
+      <div class="row">
+        <div class="col-md-6">
+          <h6 class="text-primary">No Churn:</h6>
+          <ul>
+            {% for feature, weight in no_churn_features %}
+              <li>{{ '%.2f'|format(weight) }} → {{ feature }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h6 class="text-warning">Churn:</h6>
+          <ul>
+            {% for feature, weight in churn_features %}
+              <li>{{ '%.2f'|format(weight) }} → {{ feature }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <section> 
+      <div class="mt-4 p-4 bg-light rounded shadow-sm border">
+        <h5 class="text-dark">Explanation</h5>
+        
+        <p class="mb-2"><strong class="text-success">Why the Customer is Likely to Stay (No Churn):</strong></p>
+        <p class="text-muted ms-3">
+          The features listed under this category have a *negative influence* on the churn prediction. 
+          This means they make it more likely that the customer will remain loyal. 
+          For example, long-term contracts, lower monthly charges, and active tech support may signal customer satisfaction or stability.
+        </p>
+        
+        <p class="mb-2"><strong class="text-danger">Why the Customer is Likely to Churn:</strong></p>
+        <p class="text-muted ms-3">
+          These features have a *positive weight* in the model's prediction, which increases the probability of the customer leaving. 
+          Common churn indicators may include high monthly charges, no tech support, short-term contracts, or lack of bundled services. 
+          The model identifies these factors as potential risks contributing to dissatisfaction or low engagement.
+        </p>
+      </div>
+    </section>
+
+      {% if strategies %}
+        <h5 class="mt-4">📌 Retention Strategies (Based on Churn Features)</h5>
+        <ul>
+          {% for feature, strategy in strategies %}
+            <li><strong>{{ feature }}</strong>: {{ strategy }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No specific churn factors identified for this customer.</p>
+      {% endif %}
+      <div>
+        <button onclick="window.print()" class="btn btn-secondary mt-3 ml-3 mr-3">🖨️ Print</button>
+        <button onclick="downloadPDF()" class="btn btn-danger mt-3">📄 Download PDF</button>
+      </div>
+
+      <script>
+        // Form Input Summary Script start 
+        window.onload = function () {
+          const inputs = JSON.parse(sessionStorage.getItem('userInputs'));
+          console.log(inputs);
+          if (!inputs) return "no userinput found";
+          
+          const summaryTable = document.getElementById('form-summary-table');
+          summaryTable.innerHTML = ''; // Clear existing content
+          
+          const thead = document.createElement('thead');
+          thead.innerHTML = `
+            <th><strong>Feature</strong></th>
+            <th>Value</th>
+          `;
+          summaryTable.appendChild(thead);
+          
+          for (const [key, value] of Object.entries(inputs)) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td><strong>${key}</strong></td>
+              <td>${value}</td>
+            `;
+            summaryTable.appendChild(row);
+          }
+        };
+        // Form Input Summary Script end 
+
+        async function downloadPDF() {
+          const { jsPDF } = window.jspdf;
+          
+          const hiddenContent = document.querySelectorAll('.only-print-pdf');
+          
+          // Show hidden content before rendering
+          hiddenContent.forEach(el => el.style.display = 'block');
+          
+          const element = document.getElementById("pdf-content");
+          
+          const canvas = await html2canvas(element, { scale: 2 });
+          const imgData = canvas.toDataURL("image/png");
+          
+          const pdf = new jsPDF("p", "mm", "a4");
+          const pdfWidth = pdf.internal.pageSize.getWidth();
+          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+          
+          pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+          pdf.save("telecom_result.pdf");
+          
+          // Re-hide after PDF generation
+          hiddenContent.forEach(el => el.style.display = 'none');
+        }
+      </script>
+
+      <!-- ========== Start foot-nav ========== -->
+      <a href="/telecom_predict.html" class="btn btn-secondary mt-3 ml-3 mr-3">⬅️ Back</a>
+      <a href="/" class="btn btn-secondary mt-3">⬅️ Back to Home</a>
+      <!-- ========== End foot-nav ========== -->
+      
+    </div>
+
+  </section>
+
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telecom Customer Churn Prediction & Retention Strategies</title>
+
+      <link rel="icon" href="static/webico.ico" type="image/x-icon">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Google Fonts Link for Roboto -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap" rel="stylesheet">
+  <style>
+    .carousel-item img {
+      height: 400px;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    .nav-link:hover {
+      background-color: rgba(255, 193, 7, 0.1);
+      border-radius: 5px;
+      color: #ffc107 !important;
+      transition: all 0.3s ease;
+    }
+
+    footer h5 {
+      font-weight: bold;
+      color: #ffc107;
+    }
+
+    footer a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .title-font {
+      font-size: 2.2rem;
+      font-weight: 600;
+    }
+
+    /* Custom styles for the heading */
+    .display-5 {
+      font-family: 'Roboto', sans-serif;
+      /* Apply Roboto font to the heading */
+      font-weight: 500;
+      /* Medium font weight */
+      color: #2c3e50;
+      /* Dark professional color */
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="bg-dark sticky-top shadow-sm w-100">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between py-2 px-4">
+      <a href="/" class="text-white text-decoration-none">
+        <img src="/static/logo1.png" alt="Logo" height="50">
+      </a>
+
+      <ul class="nav me-auto ms-4">
+        <li class="nav-item"><a class="nav-link text-white" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('features') }}">Features</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('telecom_predict') }}">Prediction</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('analysis') }}">Analysis</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="#FaQ">FAQs</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('contact') }}">Contact</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('about') }}">About</a></li>
+      </ul>
+
+      <div class="d-flex align-items-center">
+        <form class="me-3">
+          <div class="input-group">
+            <span class="input-group-text bg-dark text-white border-secondary">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="search" class="form-control bg-dark text-white border-secondary" placeholder="Search..."
+              aria-label="Search">
+          </div>
+        </form>
+        <a href="{{ url_for('welcome') }}"><button class="btn btn-outline-light me-2">Login</button></a>
+
+        {% if session['user_id'] %}
+
+        <a href="{{ url_for('logout') }}" class="btn btn-warning me-2">Logout</a>
+        {% endif %}
+      </div>
+    </div>
+
+  </header>
+
+  {% if session['user_id'] %}
+  <div>
+    <h2 class="text-primary"><i class="bi bi-person-circle role-icon"></i> Welcome {{ session['username'] }}!</h2>
+
+  </div>
+  {% endif %}
+  <!-- Carousel -->
+  <div id="mainCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      <div class="carousel-item active" data-bs-interval="2500">
+        <img src="/static/churn.jpg" alt="Customer Churn" style="object-fit: cover; object-position: top;">
+        <div class="carousel-caption d-none d-md-block">
+          <h5>Customer Churn Prediction</h5>
+          <p>Predict and prevent churn using advanced analytics.</p>
+        </div>
+      </div>
+      <div class="carousel-item" data-bs-interval="2500">
+        <img src="/static/slider2.jpg" alt="Data Driven Decisions" style="object-fit: cover; object-position: top;">
+        <div class="carousel-caption d-none d-md-block">
+          <h5>Data-Driven Decisions</h5>
+          <p>Use machine learning to analyze customer behavior.</p>
+        </div>
+      </div>
+      <div class="carousel-item" data-bs-interval="2500">
+        <img src="/static/slider3.jpg" alt="Retention Strategies" style="object-fit: cover; object-position: top;">
+        <div class="carousel-caption d-none d-md-block">
+          <h5>Retention Strategies</h5>
+          <p>Act on insights to retain high-value customers.</p>
+        </div>
+      </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+      <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+      <span class="visually-hidden">Next</span>
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container ">
+    <section class="main-container bg-white p-4 p-lg-5 shadow-sm rounded">
+      <!-- <h1 class="title-font text-center text-primary mb-4 fw-bold">Customer Churn Prediction & Retention Strategies</h1> -->
+
+      <section class="project-overview py-5 bg-light" id="project-overview">
+        <div class="container">
+          <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-primary">Customer Churn Prediction & Retention Strategies</h2>
+            <p class="fs-5 text-muted mt-3 px-md-5">
+              A powerful, AI-driven solution to reduce customer loss by predict churn and
+              offering smart retention strategies in telecom sector.
+            </p>
+          </div>
+
+          <div class="row justify-content-center">
+            <div class="col-lg-10">
+              <div class="bg-white p-4 p-md-5 rounded-4 shadow">
+                <p class="text-justify fs-5 text-dark">
+                  <strong>Customer Churn Prediction & Retention Strategies (CCPRS)</strong> is a smart, web-based
+                  solution built to help telecom providers identify customers likely to leave. Using the powerful
+                  <strong>XGBoost</strong> model, it analyzes customer behavior and demographics to deliver accurate
+                  churn predictions. <strong>LIME explainability</strong> ensures transparency by clearly showing the
+                  reasons behind each prediction—helping companies understand and respond quickly.
+                </p>
+                <p class="text-justify fs-5 text-dark">
+                  Developed with <strong>Flask</strong> and <strong>Bootstrap</strong>, the user-friendly app provides
+                  real-time results, secure login/signup for both users and admins, and a role-based admin dashboard for
+                  efficient data management. Users can download detailed PDF reports with churn probability, key
+                  influencing factors, and customized retention advice. Backed by <strong>MySQL</strong> for secure data
+                  storage, CCPRS is a scalable and practical tool to reduce churn and boost loyalty.
+                </p>
+                <!-- Action Buttons -->
+                <div class="text-center mt-5">
+                  <a href="{{ url_for('telecom_predict') }}" class="btn btn-primary btn-lg me-3 shadow-sm">
+                    <i class="bi bi-graph-up-arrow me-2"></i>Make a Prediction
+                  </a>
+                  <a href="{{ url_for('analysis') }}" class="btn btn-outline-primary btn-lg shadow-sm">
+                    <i class="bi bi-bar-chart-line me-2"></i>View Analysis
+                  </a>
+                </div>
+              </div>
+
+            </div>
+
+
+            <!-- Feature Badges -->
+            <div class="text-center mt-4">
+              <span class="badge bg-primary fs-6 px-3 py-2 mx-1 rounded-pill shadow-sm">
+                <i class="bi bi-cpu me-1"></i> XGBoost Powered
+              </span>
+              <span class="badge bg-success fs-6 px-3 py-2 mx-1 rounded-pill shadow-sm">
+                <i class="bi bi-eye me-1"></i> Explainable with LIME
+              </span>
+              <span class="badge bg-warning text-dark fs-6 px-3 py-2 mx-1 rounded-pill shadow-sm">
+                <i class="bi bi-lightning-charge me-1"></i> Real-Time Insights
+              </span>
+              <span class="badge bg-info text-dark fs-6 px-3 py-2 mx-1 rounded-pill shadow-sm">
+                <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+              </span>
+              <span class="badge bg-secondary text-white fs-6 px-3 py-2 mx-1 rounded-pill shadow-sm">
+                <i class="bi bi-file-earmark-pdf me-1"></i> PDF Reports
+              </span>
+            </div>
+            <div class="text-center mt-4">
+
+              <span class="badge bg-dark text-white fs-6 px-3 py-2 mx-1 rounded-pill shadow-sm">
+                <i class="bi bi-database-lock me-1"></i> MySQL Secure Storage
+              </span>
+              <span class="badge bg-danger text-white fs-6 px-3 py-2 mx-1 rounded-pill shadow-sm">
+                <i class="bi bi-window me-1"></i> Flask Web Interface
+              </span>
+              <span class="badge bg-success text-white fs-6 px-3 py-2 mx-1 rounded-pill shadow-sm">
+                <i class="bi bi-person-heart me-1"></i> Retention Advice
+              </span>
+            </div>
+          </div>
+
+
+
+          <section class="py-5 bg-light">
+            <div class="container  bg-white p-4 p-lg-5 shadow-sm rounded">
+              <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                  <h2 class="display-5 fw-bold text-primary mb-4">Why This Is Important</h2>
+                  <p class="lead text-dark">
+                    Retaining existing customers is significantly more cost-effective than acquiring new ones.
+                  </p>
+                  <p class="fs-5 text-muted">
+                    <strong>CCPRS</strong> equips telecom companies with the power to detect churn risks early, backed
+                    by accurate predictions and clear, actionable insights. This empowers businesses to respond
+                    proactively, improve customer satisfaction, and reduce churn before it affects revenue.
+                  </p>
+                  <div class="mt-4">
+                    <span class="badge bg-primary text-white fs-6 px-3 py-2 shadow-sm rounded-pill">
+                      <i class="bi bi-person-x me-1"></i> Reduce Churn
+                    </span>
+                    <span class="badge bg-success text-white fs-6 px-3 py-2 shadow-sm rounded-pill mx-2">
+                      <i class="bi bi-heart-fill me-1"></i> Boost Loyalty
+                    </span>
+                    <span class="badge bg-warning text-dark fs-6 px-3 py-2 shadow-sm rounded-pill">
+                      <i class="bi bi-bar-chart-fill me-1"></i> Increase Revenue
+                    </span>
+                  </div>
+          </section>
+        </div>
+  </div>
+  </div>
+  </div>
+  </section>
+  </section>
+  </div>
+  <!-- FAQ Section -->
+  <section id="FaQ" class="container my-5">
+    <h2 class="text-center mb-4 fw-bold">FAQs - Frequently Asked Questions</h2>
+
+    <div class="accordion accordion-flush" id="accordionFlushExample">
+
+      <!-- FAQ 1 -->
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+            1. What is the goal of this project?
+          </button>
+        </h2>
+        <div id="flush-collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body">
+            The goal of this project is to <strong>predict which customers are likely to stop using a service
+              (churn)</strong> by analyzing customer data with <strong>machine learning models</strong>. It aims to
+            <strong>identify churn risks</strong> and <strong>suggest effective retention strategies</strong> to help
+            telecom companies <strong>reduce customer loss</strong> and improve <strong>business performance</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ 2 -->
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
+            2. What dataset is used for this project?
+          </button>
+        </h2>
+        <div id="flush-collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body">
+            The project uses the <strong>Telco Customer Churn</strong> dataset from <strong>Kaggle</strong>, which
+            includes data on <strong>7,043 telecom customers</strong>. It contains <strong>demographics</strong>,
+            <strong>account information</strong>, <strong>service usage</strong>, and a <strong>churn label</strong>.
+            This dataset helps build models to <strong>predict customer churn</strong> and support <strong>retention
+              strategies</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ 3 -->
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
+            3. What machine learning model is used for prediction?
+          </button>
+        </h2>
+        <div id="flush-collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body">
+            We use the <strong>XGBoost classifier</strong>, known for its <strong>high performance</strong> and
+            <strong>interpretability</strong>. It outperforms many traditional models in binary classification problems
+            like <strong>churn prediction</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ 4 -->
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">
+            4. What is churn prediction in telecom?
+          </button>
+        </h2>
+        <div id="flush-collapseFour" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body">
+            <strong>Customer churn</strong> in telecom, also known as <strong>customer defection</strong> or
+            <strong>customer attrition</strong>, refers to the rate at which customers leave or stop using a telecom
+            company’s services. It is a key <strong>business metric</strong> used to forecast how many customers might
+            switch to competitors.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-light pt-5 pb-3">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-3">
+          <img src="/static/logo1.png" class="img-fluid mb-3" alt="Logo" style="height: 100px;">
+        </div>
+        <div class="col-md-2">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="{{ url_for('index') }}" class="text-white">Home</a></li>
+            <li><a href="{{ url_for('features') }}" class="text-white">Features</a></li>
+            <li><a href="{{ url_for('telecom_predict') }}" class="text-white">Prediction</a></li>
+            <li><a href="{{ url_for('analysis') }}" class="text-white">Analysis</a></li>
+          </ul>
+        </div>
+        <div class="col-md-2">
+          <h5>Support</h5>
+          <ul class="list-unstyled">
+            <li><a href="#FaQ" class="text-white">FAQs</a></li>
+            <li><a href="{{ url_for('about') }}" class="text-white">About</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3">
+          <h5>Contact</h5>
+          <p>Email: <a href="mailto:praveencofficial786@gmail.com" class="text-white">praveencofficial786@gmail.com</a>
+          </p>
+          <p>Phone: +91 8825521439</p>
+        </div>
+        <div class="col-md-2">
+          <h5>Follow Us</h5>
+          <div class="d-flex gap-3">
+            <a href="#" class="text-white"><i class="bi bi-facebook fs-4"></i></a>
+            <a href="#" class="text-white"><i class="bi bi-twitter fs-4"></i></a>
+            <a href="#" class="text-white"><i class="bi bi-linkedin fs-4"></i></a>
+            <a href="#" class="text-white"><i class="bi bi-instagram fs-4"></i></a>
+          </div>
+        </div>
+      </div>
+      <hr class="border-secondary my-4">
+      <div class="text-center">
+        &copy; 2025 CCPRS |Customer Churn Prediction & Retention Strategies| - All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

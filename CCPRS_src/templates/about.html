@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About | Churn Prediction System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f7f7f7;
+      color: #333;
+    }
+
+    .hero {
+      background: linear-gradient(to right, #0062cc, #004085);
+      color: white;
+      padding: 80px 20px;
+      text-align: center;
+      border-radius: 0 0 15px 15px;
+      margin-bottom: 40px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: bold;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      font-weight: 400;
+    }
+
+    .section-title {
+      color: #0d6efd;
+      font-size: 1.7rem;
+      font-weight: 600;
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 50px;
+      height: 4px;
+      background-color: #0d6efd;
+    }
+
+    .section-card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+
+    ul li {
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    .developer img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #0d6efd;
+    }
+
+    .contact-card {
+      display: flex;
+      align-items: center;
+      justify-content: start;
+      padding: 15px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .contact-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .contact-card i {
+      font-size: 2rem;
+      margin-right: 15px;
+      color: #0d6efd;
+    }
+
+    .contact-card a {
+      text-decoration: none;
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    .social-icons a {
+      font-size: 2rem;
+      margin: 0 10px;
+      color: #333;
+      transition: transform 0.3s ease;
+    }
+
+    .social-icons a:hover {
+      transform: scale(1.2);
+    }
+
+    footer {
+      background-color: #343a40;
+      color: white;
+      padding: 20px;
+      position: sticky;
+      bottom: 0;
+      width: 100%;
+      text-align: center;
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .contact-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Hero Section -->
+  <div class="hero">
+    <h1>About the Churn Prediction System</h1>
+    <p class="lead"><p class="fs-5 text-light mt-3 px-md-5">
+              A powerful, AI-driven solution to reduce customer loss by predict churn and
+              offering smart retention strategies in telecom sector.
+            </p></p>
+  </div>
+
+  <!-- Content Container -->
+  <div class="container">
+
+    <!-- Introduction Section -->
+    <div class="section-card">
+      <div class="section-title">Introduction</div>
+      <p >In the highly competitive telecom industry, <strong>customer churn</strong> is a critical business metric. This project presents an AI-powered churn prediction system that leverages <strong>machine learning</strong> and is deployed via a web application built with <strong>Flask</strong>. The goal is to offer real-time churn predictions and provide actionable insights to help businesses retain their valuable customers.</p>
+    </div>
+
+    <!-- Problem Statement -->
+    <div class="section-card">
+      <div class="section-title">Problem Statement</div>
+      <p>Traditional churn prediction models are often opaque, acting as "black boxes" that do not provide meaningful explanations for why customers are likely to churn. This lack of interpretability limits their practical application. Our project offers an AI solution that provides both <strong>accurate predictions</strong> and <strong>explainable insights</strong> using LIME (Local Interpretable Model-agnostic Explanations). Additionally, real-time churn predictions are paired with personalized retention strategies tailored to each customer’s unique risk factors.</p>
+    </div>
+
+    <!-- Aim & Objectives Section -->
+    <div class="section-card">
+      <div class="section-title">Aim & Objectives</div>
+      <h6 class="fw-bold">Aim:</h6>
+      <p>To develop a web-based application that predicts churn, explains contributing factors, and offers personalized interventions.</p>
+
+      <h6 class="fw-bold">Objectives:</h6>
+      <ul>
+        <li>Implement a robust churn prediction model using XGBoost.</li>
+        <li>Integrate LIME for interpretability of the model’s predictions.</li>
+        <li>Recommend personalized retention strategies based on churn risk.</li>
+        <li>Build and deploy a responsive Flask web application for easy access.</li>
+        <li>Validate the model and interface with real-world data and case studies.</li>
+      </ul>
+    </div>
+
+   
+      <!-- Contact Links -->
+      <h5 class="mt-4 section-title">Connect with Us</h5>
+      <div class="row">
+        <div class="col-md-4">
+          <div class="contact-card">
+            <i class="bi bi-linkedin"></i>
+            <a href="https://www.linkedin.com/in/praveen7863" target="_blank">LinkedIn</a>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="contact-card">
+            <i class="bi bi-envelope"></i>
+            <a href="mailto:praveencofficial786@gmail.com">Gmail</a>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="contact-card">
+            <i class="bi bi-github"></i>
+            <a href="https://github.com/PraveenC786" target="_blank">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Social Media Section -->
+    <div class="text-center mt-5">
+      <h5>Follow Us</h5>
+      <div class="social-icons">
+        <a href="https://www.facebook.com/"><i class="bi bi-facebook"></i></a>
+        <a href="https://x.com/"><i class="bi bi-twitter"></i></a>
+        <a href="https://www.linkedin.com/"><i class="bi bi-linkedin"></i></a>
+        <a href="https://www.instagram.com/"><i class="bi bi-instagram"></i></a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="text-center mt-5 mb-3">
+      <a href="/home" class="btn btn-primary px-4">Back to Home</a>
+    </div>
+  <!-- Sticky Footer -->
+   <footer>
+
+     <div class="text-center">
+       &copy; 2025 CCPRS |Customer Churn Prediction & Retention Strategies| - All rights reserved.
+      </div>
+    </footer>
+
+  <!-- Bootstrap JS & Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
